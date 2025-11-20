@@ -1,4 +1,5 @@
 #include "core.hpp"
+#include "widgets.hpp"
 #include <iostream>
 
 WidgetRegistry* g_registry = nullptr;
@@ -23,6 +24,11 @@ WidgetNode* WidgetRegistry::getWidget(int id) {
 }
 
 bool WidgetRegistry::removeWidget(int id) {
+    auto it = widgets.find(id);
+    if (it != widgets.end()) {
+        // Limpiar los callbacks asociados a este widget antes de eliminarlo
+        cleanup_callbacks_for_widget(id);
+    }
     return widgets.erase(id) > 0;
 }
 
@@ -69,6 +75,9 @@ void init_gtk_bridge() {
 
 void cleanup_gtk_bridge() {
     if (g_registry) {
+        // Limpiar todos los callbacks antes de destruir el registro
+        cleanup_all_callbacks();
+
         delete g_registry;
         g_registry = nullptr;
     }
