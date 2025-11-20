@@ -1,93 +1,131 @@
-# PHP-GTK-BRIDGE
+# PHP-GTK Bridge Extension
 
+Una extensión de PHP para crear interfaces gráficas con GTK+3 usando código PHP.
 
+## Estado actual de la extensión
 
-## Getting started
+- ✅ Soporte estable para widgets básicos
+- ✅ Funciona con funciones nombradas como callbacks
+- ⚠️ Problemas conocidos con callbacks anónimos y closures
+- ✅ Compilación exitosa en sistemas compatibles con GTK+3
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Compilación e instalación
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+### Requisitos previos
 
-## Add your files
+Antes de compilar la extensión, asegúrate de tener instalados los siguientes paquetes:
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
+```bash
+sudo apt-get install php-dev libgtk-3-dev
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/bytedogssyndicate1/php-gtk-bridge.git
-git branch -M main
-git push -uf origin main
+
+### Compilación
+
+1. Navega al directorio del proyecto:
+```bash
+cd php-gtk-bridge
 ```
 
-## Integrate with your tools
+2. Copia los archivos fuente a la raíz del proyecto:
+```bash
+cp src/*.cpp src/*.hpp .
+```
 
-- [ ] [Set up project integrations](https://gitlab.com/bytedogssyndicate1/php-gtk-bridge/-/settings/integrations)
+3. Configura la extensión:
+```bash
+phpize
+./configure --enable-php-gtk-bridge
+```
 
-## Collaborate with your team
+4. Compila:
+```bash
+make
+```
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+Esto generará el archivo `modules/php_gtk_bridge.so`.
 
-## Test and Deploy
+### Instalación
 
-Use the built-in continuous integration in GitLab.
+1. Copia el archivo compilado al directorio de extensiones de PHP:
+```bash
+sudo cp modules/php_gtk_bridge.so /usr/lib/php/20220829/
+```
+(Nota: la ruta puede variar según tu versión de PHP)
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+2. Agrega la extensión a tu archivo php.ini:
+```ini
+extension=php_gtk_bridge.so
+```
 
-***
+3. Reinicia tu servidor web o servicio PHP para cargar la extensión.
 
-# Editing this README
+## Widgets disponibles
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+La extensión actualmente soporta los siguientes widgets:
 
-## Suggestions for a good README
+- `php_gtk_window_new(title, width, height)` - Ventana principal
+- `php_gtk_button_new(label)` - Botón con etiqueta
+- `php_gtk_entry_new()` - Campo de entrada de texto
+- `php_gtk_textview_new()` - Área de texto multilinea
+- `php_gtk_grid_new(rows, cols)` - Contenedor de rejilla
+- `php_gtk_label_new(text)` - Etiqueta de texto
+- `php_gtk_combobox_new()` - Lista desplegable
+- `php_gtk_checkbox_new(label)` - Casilla de verificación
+- `php_gtk_radiobutton_new(label)` - Botón de radio
+- `php_gtk_spinbutton_new()` - Control numérico con flechas
+- `php_gtk_progressbar_new()` - Barra de progreso
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## Funciones de manipulación
 
-## Name
-Choose a self-explaining name for your project.
+- `php_gtk_init()` - Inicializa GTK
+- `php_gtk_signal_connect(widget_id, signal_name, callback_function)` - Conecta señales a funciones
+- `php_gtk_widget_show(widget_id)` - Muestra un widget
+- `php_gtk_start_main_loop()` - Inicia el bucle principal de eventos
+- `php_gtk_container_add(container_id, widget_id)` - Añade un widget a un contenedor
+- `php_gtk_grid_attach(grid_id, widget_id, left, top, width, height)` - Coloca un widget en una rejilla
+- `php_gtk_entry_set_text(entry_id, text)` y `php_gtk_entry_get_text(entry_id)` - Manipula texto en campos de entrada
+- `php_gtk_textview_set_text(textview_id, text)` y `php_gtk_textview_get_text(textview_id)` - Manipula texto en áreas de texto
+- `php_gtk_checkbox_set_active(check_id, active)` y `php_gtk_checkbox_get_active(check_id)` - Manipula casillas de verificación
+- `php_gtk_spinbutton_set_value(spin_id, value)` y `php_gtk_spinbutton_get_value(spin_id)` - Manipula controles numéricos
+- `php_gtk_progressbar_set_fraction(progress_id, fraction)` y `php_gtk_progressbar_get_fraction(progress_id)` - Manipula barras de progreso
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## Importante: Uso de callbacks
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+⚠️ **ADVERTENCIA CRÍTICA SOBRE CALLBACKS ANÓNIMOS** ⚠️
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+**NO utilices funciones anónimas (closures) como callbacks** en esta extensión, ya que provocan comportamientos inesperados y pueden causar fallos de segmentación.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+✅ **CORRECTO**: Usa funciones nombradas como callbacks:
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+```php
+// Definir una función con nombre
+function mi_callback($widget_id) {
+    echo "Widget ID: $widget_id\n";
+}
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+// Conectar la señal usando el nombre de la función
+php_gtk_signal_connect($button_id, "clicked", 'mi_callback');
+```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+❌ **INCORRECTO**: No uses funciones anónimas:
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+```php
+// ESTO PROVOCA ERRORES - NO USAR
+php_gtk_signal_connect($button_id, "clicked", function($widget_id) {
+    echo "Widget ID: $widget_id\n";
+});
+```
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+Los callbacks anónimos actualmente causan confusión en la extensión y hacen que diferentes widgets ejecuten el mismo callback en lugar del callback específico para cada widget. Usa siempre funciones nombradas como callbacks para garantizar el correcto funcionamiento de la extensión.
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## Ejemplos
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Consulta los archivos de ejemplo incluidos para ver cómo usar la extensión sin usar funciones anónimas:
 
-## License
-For open source projects, say how it is licensed.
+- `examples/ejemplo_sin_anonimos.php` - Ejemplo básico con callbacks nombrados
+- `examples/ejemplo_avanzado_sin_anonimos.php` - Ejemplo más complejo con callbacks nombrados
+- `examples/ejemplo_formulario_sin_anonimos.php` - Ejemplo de formulario con callbacks nombrados
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+## Licencia
+
+MIT License
