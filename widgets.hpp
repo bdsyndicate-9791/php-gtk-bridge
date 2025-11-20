@@ -18,9 +18,12 @@ int create_entry();
 int create_textview();
 int create_grid(int rows, int cols);
 int create_label(const char* text);
+char* get_label_text(int label_id);
+bool set_label_text(int label_id, const char* text);
 int create_combobox();
 int create_checkbox(const char* label);
 int create_radiobutton(const char* label);
+int create_radiobutton_in_group(int first_radio_id, const char* label);
 int create_spinbutton();
 int create_progressbar();
 

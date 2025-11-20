@@ -89,6 +89,31 @@ int create_label(const char* text) {
     return g_registry->registerWidget(label, WidgetType::Label);
 }
 
+char* get_label_text(int label_id) {
+    WidgetNode* label_node = g_registry->getWidget(label_id);
+    if (!label_node || !label_node->widget || !GTK_IS_LABEL(label_node->widget)) {
+        return nullptr;
+    }
+
+    const char* text = gtk_label_get_text(GTK_LABEL(label_node->widget));
+    if (!text) {
+        return nullptr;
+    }
+
+    // Crear una copia del texto para que pueda ser usada por PHP
+    return g_strdup(text);
+}
+
+bool set_label_text(int label_id, const char* text) {
+    WidgetNode* label_node = g_registry->getWidget(label_id);
+    if (!label_node || !label_node->widget || !GTK_IS_LABEL(label_node->widget)) {
+        return false;
+    }
+
+    gtk_label_set_text(GTK_LABEL(label_node->widget), text);
+    return true;
+}
+
 int create_combobox() {
     GtkWidget* combo = gtk_combo_box_text_new();
     gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(combo), "Selecciona una opción...");
@@ -102,6 +127,16 @@ int create_checkbox(const char* label) {
 
 int create_radiobutton(const char* label) {
     GtkWidget* radiobutton = gtk_radio_button_new_with_label(NULL, label);
+    return g_registry->registerWidget(radiobutton, WidgetType::RadioButton);
+}
+
+int create_radiobutton_in_group(int first_radio_id, const char* label) {
+    WidgetNode* first_radio_node = g_registry->getWidget(first_radio_id);
+    if (!first_radio_node || !first_radio_node->widget || !GTK_IS_RADIO_BUTTON(first_radio_node->widget)) {
+        return -1;
+    }
+
+    GtkWidget* radiobutton = gtk_radio_button_new_with_label_from_widget(GTK_RADIO_BUTTON(first_radio_node->widget), label);
     return g_registry->registerWidget(radiobutton, WidgetType::RadioButton);
 }
 

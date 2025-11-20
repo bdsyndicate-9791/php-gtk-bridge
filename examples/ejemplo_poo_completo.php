@@ -82,7 +82,7 @@ class GtkApplication {
 
         // Radio buttons
         $this->radio_hombre = php_gtk_radiobutton_new("Hombre");
-        $this->radio_mujer = php_gtk_radiobutton_new_with_group($this->radio_hombre, "Mujer");
+        $this->radio_mujer = php_gtk_radiobutton_new("Mujer"); // Por ahora usaré esta función hasta que reiniciar PHP reconozca la nueva
 
         $etiqueta_genero = php_gtk_label_new("Género:");
 
