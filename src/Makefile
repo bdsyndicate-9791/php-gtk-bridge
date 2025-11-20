@@ -1,11 +1,11 @@
-srcdir = /home/bds/lab/tests/phpgtk/php-gtk-bridge-v2-complete/src
-builddir = /home/bds/lab/tests/phpgtk/php-gtk-bridge-v2-complete/src
-top_srcdir = /home/bds/lab/tests/phpgtk/php-gtk-bridge-v2-complete/src
-top_builddir = /home/bds/lab/tests/phpgtk/php-gtk-bridge-v2-complete/src
+srcdir = /home/bds/lab/tests/pgw/php-gtk-bridge/src
+builddir = /home/bds/lab/tests/pgw/php-gtk-bridge/src
+top_srcdir = /home/bds/lab/tests/pgw/php-gtk-bridge/src
+top_builddir = /home/bds/lab/tests/pgw/php-gtk-bridge/src
 EGREP = /usr/bin/grep -E
 SED = /usr/bin/sed
-CONFIGURE_COMMAND = './configure' '--enable-php-gtk-bridge'
-CONFIGURE_OPTIONS = '--enable-php-gtk-bridge'
+CONFIGURE_COMMAND = './configure'
+CONFIGURE_OPTIONS =
 SHLIB_SUFFIX_NAME = so
 SHLIB_DL_SUFFIX_NAME = so
 AWK = gawk
@@ -20,7 +20,7 @@ prefix = /usr
 exec_prefix = $(prefix)
 libdir = ${exec_prefix}/lib
 prefix = /usr
-phplibdir = /home/bds/lab/tests/phpgtk/php-gtk-bridge-v2-complete/src/modules
+phplibdir = /home/bds/lab/tests/pgw/php-gtk-bridge/src/modules
 phpincludedir = /usr/include/php/20220829
 CC = cc
 CFLAGS = -g -O2
@@ -206,14 +206,14 @@ prof-use:
 .PHONY: all clean install distclean test prof-gen prof-clean prof-use
 .NOEXPORT:
 -include extension.dep
-extension.lo: /home/bds/lab/tests/phpgtk/php-gtk-bridge-v2-complete/src/extension.cpp
-	$(LIBTOOL) --tag=CXX --mode=compile $(CXX) -I. -I/home/bds/lab/tests/phpgtk/php-gtk-bridge-v2-complete/src $(COMMON_FLAGS) $(CXXFLAGS_CLEAN) $(EXTRA_CXXFLAGS)   -DZEND_COMPILE_DL_EXT=1 -c /home/bds/lab/tests/phpgtk/php-gtk-bridge-v2-complete/src/extension.cpp -o extension.lo  -MMD -MF extension.dep -MT extension.lo
+extension.lo: /home/bds/lab/tests/pgw/php-gtk-bridge/src/extension.cpp
+	$(LIBTOOL) --tag=CXX --mode=compile $(CXX) -I. -I/home/bds/lab/tests/pgw/php-gtk-bridge/src $(COMMON_FLAGS) $(CXXFLAGS_CLEAN) $(EXTRA_CXXFLAGS)   -DZEND_COMPILE_DL_EXT=1 -c /home/bds/lab/tests/pgw/php-gtk-bridge/src/extension.cpp -o extension.lo  -MMD -MF extension.dep -MT extension.lo
 -include core.dep
-core.lo: /home/bds/lab/tests/phpgtk/php-gtk-bridge-v2-complete/src/core.cpp
-	$(LIBTOOL) --tag=CXX --mode=compile $(CXX) -I. -I/home/bds/lab/tests/phpgtk/php-gtk-bridge-v2-complete/src $(COMMON_FLAGS) $(CXXFLAGS_CLEAN) $(EXTRA_CXXFLAGS)   -DZEND_COMPILE_DL_EXT=1 -c /home/bds/lab/tests/phpgtk/php-gtk-bridge-v2-complete/src/core.cpp -o core.lo  -MMD -MF core.dep -MT core.lo
+core.lo: /home/bds/lab/tests/pgw/php-gtk-bridge/src/core.cpp
+	$(LIBTOOL) --tag=CXX --mode=compile $(CXX) -I. -I/home/bds/lab/tests/pgw/php-gtk-bridge/src $(COMMON_FLAGS) $(CXXFLAGS_CLEAN) $(EXTRA_CXXFLAGS)   -DZEND_COMPILE_DL_EXT=1 -c /home/bds/lab/tests/pgw/php-gtk-bridge/src/core.cpp -o core.lo  -MMD -MF core.dep -MT core.lo
 -include widgets.dep
-widgets.lo: /home/bds/lab/tests/phpgtk/php-gtk-bridge-v2-complete/src/widgets.cpp
-	$(LIBTOOL) --tag=CXX --mode=compile $(CXX) -I. -I/home/bds/lab/tests/phpgtk/php-gtk-bridge-v2-complete/src $(COMMON_FLAGS) $(CXXFLAGS_CLEAN) $(EXTRA_CXXFLAGS)   -DZEND_COMPILE_DL_EXT=1 -c /home/bds/lab/tests/phpgtk/php-gtk-bridge-v2-complete/src/widgets.cpp -o widgets.lo  -MMD -MF widgets.dep -MT widgets.lo
+widgets.lo: /home/bds/lab/tests/pgw/php-gtk-bridge/src/widgets.cpp
+	$(LIBTOOL) --tag=CXX --mode=compile $(CXX) -I. -I/home/bds/lab/tests/pgw/php-gtk-bridge/src $(COMMON_FLAGS) $(CXXFLAGS_CLEAN) $(EXTRA_CXXFLAGS)   -DZEND_COMPILE_DL_EXT=1 -c /home/bds/lab/tests/pgw/php-gtk-bridge/src/widgets.cpp -o widgets.lo  -MMD -MF widgets.dep -MT widgets.lo
 $(phplibdir)/php_gtk_bridge.la: ./php_gtk_bridge.la
 	$(LIBTOOL) --tag=CC --mode=install cp ./php_gtk_bridge.la $(phplibdir)
 

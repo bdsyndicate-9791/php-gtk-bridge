@@ -3,7 +3,8 @@
 
 // Estructura para almacenar callbacks
 struct CallbackData {
-    zval php_callback;
+    zend_fcall_info fci;
+    zend_fcall_info_cache fcc;
     int widget_id;
     GtkWidget* widget;
 };
@@ -12,35 +13,40 @@ static std::map<std::pair<int, std::string>, CallbackData*> callback_map;
 
 static void generic_signal_callback(GtkWidget *widget, gpointer data) {
     CallbackData* callback_data = (CallbackData*)data;
-    
+
     if (callback_data) {
         zval retval;
         zval params[1];  // Parámetro con el ID del widget
-        
+
         // Preparar el parámetro
         ZVAL_LONG(&params[0], callback_data->widget_id);
-        
-        zend_fcall_info fci;
-        zend_fcall_info_cache fcc;
-        
-        // Inicializar la estructura fcall_info
-        fci.size = sizeof(fci);
-        fci.object = NULL;
-        fci.retval = &retval;
-        fci.param_count = 1;  // Un parámetro: el ID del widget
-        fci.params = params;
-        fci.named_params = NULL;
-        
-        // Inicializar la cache
-        if (zend_fcall_info_init(&callback_data->php_callback, 0, &fci, &fcc, NULL, NULL) != SUCCESS) {
-            return;
-        }
-        
+
+        // Copiar la información de la función de llamada, evitando problemas de memoria
+        zend_fcall_info fci_copy;
+        zend_fcall_info_cache fcc_copy;
+
+        // Inicializar copias con ceros
+        memset(&fci_copy, 0, sizeof(zend_fcall_info));
+        memset(&fcc_copy, 0, sizeof(zend_fcall_info_cache));
+
+        // Copiar los valores desde la estructura original
+        memcpy(&fci_copy, &callback_data->fci, sizeof(zend_fcall_info));
+        memcpy(&fcc_copy, &callback_data->fcc, sizeof(zend_fcall_info_cache));
+
+        // Configurar los argumentos para esta llamada
+        fci_copy.retval = &retval;
+        fci_copy.param_count = 1;
+        fci_copy.params = params;
+        fci_copy.named_params = NULL;
+
         // Llamar al callback PHP
-        if (zend_call_function(&fci, &fcc) == SUCCESS) {
+        if (zend_call_function(&fci_copy, &fcc_copy) == SUCCESS) {
             zval_ptr_dtor(&retval);
+        } else {
+            // En caso de error, podríamos registrar un mensaje de error
+            // php_error_docref(NULL, E_WARNING, "Error calling PHP callback for signal");
         }
-        
+
         // Limpiar los parámetros
         zval_ptr_dtor(&params[0]);
     }
@@ -299,9 +305,43 @@ double progressbar_get_fraction(int progress_id) {
     return 0.0;
 }
 
+void cleanup_callbacks_for_widget(int widget_id) {
+    // Eliminar todos los callbacks asociados a este widget
+    for (auto it = callback_map.begin(); it != callback_map.end();) {
+        if (it->first.first == widget_id) {
+            CallbackData* data = it->second;
+            // Liberar recursos del callback
+            if (data) {
+                // Limpiar la información de la función callable
+                if (data->fci.size > 0) {
+                    zend_fcall_info_cache *fcc = &data->fcc;
+                    if (fcc->function_handler) {
+                        // No liberamos directamente el handler, ya que es solo un puntero
+                    }
+                }
+                delete data;
+            }
+            it = callback_map.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
+static gboolean widget_destroy_callback(GtkWidget *widget, gpointer user_data) {
+    int widget_id = GPOINTER_TO_INT(user_data);
+    cleanup_callbacks_for_widget(widget_id);
+    return FALSE;
+}
+
 bool widget_show(int widget_id) {
     WidgetNode* widget = g_registry->getWidget(widget_id);
     if (widget && widget->widget) {
+        // Conectar señal de destrucción para limpiar callbacks
+        g_signal_connect(G_OBJECT(widget->widget), "destroy",
+                        G_CALLBACK(widget_destroy_callback),
+                        GINT_TO_POINTER(widget_id));
+
         gtk_widget_show_all(widget->widget);
         return true;
     }
@@ -326,23 +366,52 @@ void start_main_loop() {
     gtk_main();
 }
 
+void cleanup_all_callbacks() {
+    for (auto& pair : callback_map) {
+        CallbackData* data = pair.second;
+        if (data) {
+            delete data;
+        }
+    }
+    callback_map.clear();
+}
+
 // Implementación corregida de conexión de eventos
 bool php_gtk_signal_connect(int widget_id, const char* signal_name, zval* callback) {
     WidgetNode* widget_node = g_registry->getWidget(widget_id);
     if (!widget_node || !widget_node->widget) {
         return false;
     }
-    
+
+    // Verificar que el callback sea válido
+    if (!callback) {
+        return false;
+    }
+
     // Crear estructura para almacenar el callback
     CallbackData* callback_data = new CallbackData();
-    ZVAL_COPY(&callback_data->php_callback, callback);
+
+    // Inicializar la estructura fci
+    memset(&callback_data->fci, 0, sizeof(zend_fcall_info));
+    callback_data->fci.size = sizeof(zend_fcall_info);
+    callback_data->fci.object = NULL;
+
+    // Inicializar la estructura fcc
+    memset(&callback_data->fcc, 0, sizeof(zend_fcall_info_cache));
+
+    // Inicializar la información de la función callable
+    if (zend_fcall_info_init(callback, 0, &callback_data->fci, &callback_data->fcc, NULL, NULL) != SUCCESS) {
+        delete callback_data;
+        return false;
+    }
+
     callback_data->widget_id = widget_id;
     callback_data->widget = widget_node->widget;
-    
+
     // Almacenar el callback
     std::pair<int, std::string> key(widget_id, std::string(signal_name));
     callback_map[key] = callback_data;
-    
+
     // Conectar la señal GTK
     g_signal_connect_data(
         widget_node->widget,
@@ -352,6 +421,6 @@ bool php_gtk_signal_connect(int widget_id, const char* signal_name, zval* callba
         NULL,
         (GConnectFlags)0
     );
-    
+
     return true;
 }

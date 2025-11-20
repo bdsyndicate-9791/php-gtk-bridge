@@ -57,4 +57,8 @@ void show_message_dialog(GtkWidget* parent, const char* message);
 // Función para conexión de eventos
 bool php_gtk_signal_connect(int widget_id, const char* signal_name, zval* callback);
 
+// Funciones para limpieza de callbacks (necesarias para la conexión entre módulos)
+void cleanup_callbacks_for_widget(int widget_id);
+void cleanup_all_callbacks();
+
 #endif
