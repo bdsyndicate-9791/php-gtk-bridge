@@ -62,12 +62,41 @@ PHP_FUNCTION(php_gtk_label_new) {
     char *text = nullptr;
     size_t text_len = 0;
 
-    if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &text, &text_len) == FAILURE) {
+    if (zend_parse_parameters(ZEND_NUM_ARGS(), "|s", &text, &text_len) == FAILURE) {
         RETURN_FALSE;
     }
 
-    int id = create_label(text);
+    int id = create_label(text ? text : "");
     RETURN_LONG(id);
+}
+
+PHP_FUNCTION(php_gtk_label_set_text) {
+    long label_id = 0;
+    char* text = nullptr;
+    size_t text_len = 0;
+
+    if (zend_parse_parameters(ZEND_NUM_ARGS(), "ls", &label_id, &text, &text_len) == FAILURE) {
+        RETURN_FALSE;
+    }
+
+    bool result = set_label_text((int)label_id, text);
+    RETURN_BOOL(result);
+}
+
+PHP_FUNCTION(php_gtk_label_get_text) {
+    long label_id = 0;
+
+    if (zend_parse_parameters(ZEND_NUM_ARGS(), "l", &label_id) == FAILURE) {
+        RETURN_FALSE;
+    }
+
+    char* text = get_label_text((int)label_id);
+    if (text) {
+        RETVAL_STRING(text);
+        g_free(text);  // Liberar el texto que fue duplicado con g_strdup
+    } else {
+        RETURN_EMPTY_STRING();
+    }
 }
 
 PHP_FUNCTION(php_gtk_combobox_new) {
@@ -489,6 +518,8 @@ const zend_function_entry php_gtk_functions[] = {
     PHP_FE(php_gtk_spinbutton_set_value, NULL)
     PHP_FE(php_gtk_spinbutton_get_value, NULL)
     PHP_FE(php_gtk_progressbar_set_fraction, NULL)
+    PHP_FE(php_gtk_label_set_text, NULL)
+    PHP_FE(php_gtk_label_get_text, NULL)
     PHP_FE(php_gtk_progressbar_get_fraction, NULL)
     PHP_FE(php_gtk_box_new, NULL)
     PHP_FE(php_gtk_box_pack_start, NULL)
