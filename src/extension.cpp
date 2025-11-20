@@ -62,12 +62,41 @@ PHP_FUNCTION(php_gtk_label_new) {
     char *text = nullptr;
     size_t text_len = 0;
 
-    if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &text, &text_len) == FAILURE) {
+    if (zend_parse_parameters(ZEND_NUM_ARGS(), "|s", &text, &text_len) == FAILURE) {
         RETURN_FALSE;
     }
 
-    int id = create_label(text);
+    int id = create_label(text ? text : "");
     RETURN_LONG(id);
+}
+
+PHP_FUNCTION(php_gtk_label_set_text) {
+    long label_id = 0;
+    char* text = nullptr;
+    size_t text_len = 0;
+
+    if (zend_parse_parameters(ZEND_NUM_ARGS(), "ls", &label_id, &text, &text_len) == FAILURE) {
+        RETURN_FALSE;
+    }
+
+    bool result = set_label_text((int)label_id, text);
+    RETURN_BOOL(result);
+}
+
+PHP_FUNCTION(php_gtk_label_get_text) {
+    long label_id = 0;
+
+    if (zend_parse_parameters(ZEND_NUM_ARGS(), "l", &label_id) == FAILURE) {
+        RETURN_FALSE;
+    }
+
+    char* text = get_label_text((int)label_id);
+    if (text) {
+        RETVAL_STRING(text);
+        g_free(text);  // Liberar el texto que fue duplicado con g_strdup
+    } else {
+        RETURN_EMPTY_STRING();
+    }
 }
 
 PHP_FUNCTION(php_gtk_combobox_new) {
@@ -395,6 +424,69 @@ PHP_FUNCTION(php_gtk_signal_connect) {
     RETURN_BOOL(result);
 }
 
+// Funciones para GtkBox
+PHP_FUNCTION(php_gtk_box_new) {
+    long orientation = GTK_ORIENTATION_VERTICAL;
+    long spacing = 0;
+
+    if (zend_parse_parameters(ZEND_NUM_ARGS(), "|ll", &orientation, &spacing) == FAILURE) {
+        RETURN_FALSE;
+    }
+
+    int id = create_box((int)orientation, (int)spacing);
+    RETURN_LONG(id);
+}
+
+PHP_FUNCTION(php_gtk_box_pack_start) {
+    long box_id, widget_id;
+    bool expand = true;
+    bool fill = true;
+    long padding = 0;
+
+    if (zend_parse_parameters(ZEND_NUM_ARGS(), "ll|bbl", &box_id, &widget_id, &expand, &fill, &padding) == FAILURE) {
+        RETURN_FALSE;
+    }
+
+    bool result = box_pack_start((int)box_id, (int)widget_id, expand, fill, (int)padding);
+    RETURN_BOOL(result);
+}
+
+PHP_FUNCTION(php_gtk_box_pack_end) {
+    long box_id, widget_id;
+    bool expand = true;
+    bool fill = true;
+    long padding = 0;
+
+    if (zend_parse_parameters(ZEND_NUM_ARGS(), "ll|bbl", &box_id, &widget_id, &expand, &fill, &padding) == FAILURE) {
+        RETURN_FALSE;
+    }
+
+    bool result = box_pack_end((int)box_id, (int)widget_id, expand, fill, (int)padding);
+    RETURN_BOOL(result);
+}
+
+PHP_FUNCTION(php_gtk_box_set_spacing) {
+    long box_id, spacing;
+
+    if (zend_parse_parameters(ZEND_NUM_ARGS(), "ll", &box_id, &spacing) == FAILURE) {
+        RETURN_FALSE;
+    }
+
+    bool result = box_set_spacing((int)box_id, (int)spacing);
+    RETURN_BOOL(result);
+}
+
+PHP_FUNCTION(php_gtk_box_get_spacing) {
+    long box_id;
+
+    if (zend_parse_parameters(ZEND_NUM_ARGS(), "l", &box_id) == FAILURE) {
+        RETURN_FALSE;
+    }
+
+    int spacing = box_get_spacing((int)box_id);
+    RETURN_LONG(spacing);
+}
+
 // Definición de funciones
 const zend_function_entry php_gtk_functions[] = {
     PHP_FE(php_gtk_init, NULL)
@@ -426,7 +518,14 @@ const zend_function_entry php_gtk_functions[] = {
     PHP_FE(php_gtk_spinbutton_set_value, NULL)
     PHP_FE(php_gtk_spinbutton_get_value, NULL)
     PHP_FE(php_gtk_progressbar_set_fraction, NULL)
+    PHP_FE(php_gtk_label_set_text, NULL)
+    PHP_FE(php_gtk_label_get_text, NULL)
     PHP_FE(php_gtk_progressbar_get_fraction, NULL)
+    PHP_FE(php_gtk_box_new, NULL)
+    PHP_FE(php_gtk_box_pack_start, NULL)
+    PHP_FE(php_gtk_box_pack_end, NULL)
+    PHP_FE(php_gtk_box_set_spacing, NULL)
+    PHP_FE(php_gtk_box_get_spacing, NULL)
     PHP_FE(php_gtk_widget_show, NULL)
     PHP_FE(php_gtk_message_dialog, NULL)
     PHP_FE(php_gtk_start_main_loop, NULL)
