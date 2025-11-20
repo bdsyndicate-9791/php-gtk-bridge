@@ -20,7 +20,8 @@ enum class WidgetType {
     CheckButton,
     RadioButton,
     SpinButton,
-    ProgressBar
+    ProgressBar,
+    Image
 };
 
 // Estructura para almacenar widgets

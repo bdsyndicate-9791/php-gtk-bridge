@@ -150,6 +150,22 @@ int create_progressbar() {
     return g_registry->registerWidget(progress, WidgetType::ProgressBar);
 }
 
+int create_image_from_file(const char* filename) {
+    GtkWidget* image = gtk_image_new_from_file(filename);
+    if (image) {
+        return g_registry->registerWidget(image, WidgetType::Image);
+    }
+    return -1;  // Indicar error
+}
+
+int create_image_from_resource(const char* resource_name) {
+    GtkWidget* image = gtk_image_new_from_resource(resource_name);
+    if (image) {
+        return g_registry->registerWidget(image, WidgetType::Image);
+    }
+    return -1;  // Indicar error
+}
+
 int create_box(int orientation, int spacing) {
     GtkWidget* box = gtk_box_new((GtkOrientation)orientation, spacing);
     return g_registry->registerWidget(box, WidgetType::Box);

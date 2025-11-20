@@ -25,13 +25,55 @@ Documento que compara los widgets disponibles en GTK3 con los que están impleme
 - [x] GtkProgressBar - `php_gtk_progressbar_new()`, `php_gtk_progressbar_get_fraction()`, `php_gtk_progressbar_set_fraction()`
 
 ### Otros Widgets
-- [x] GtkBox (implícito en funcionalidad existente)
+- [x] GtkBox - `php_gtk_box_new()`, `php_gtk_box_pack_start()`, `php_gtk_box_pack_end()`, `php_gtk_box_set_spacing()`, `php_gtk_box_get_spacing()`
 - [x] GtkFixed (implícito)
+
+## Ejemplo de uso de GtkBox
+
+```php
+<?php
+// Inicializar GTK
+php_gtk_init();
+
+// Crear ventana
+$window = php_gtk_window_new("Ejemplo GtkBox", 400, 300);
+
+// Crear contenedor VBox principal (GTK_ORIENTATION_VERTICAL = 1)
+$vbox = php_gtk_box_new(1, 5);  // Vertical con espaciado de 5
+
+// Crear algunos widgets
+$label1 = php_gtk_label_new("Etiqueta en VBox superior");
+$btn1 = php_gtk_button_new("Botón 1");
+
+// Crear contenedor HBox (GTK_ORIENTATION_HORIZONTAL = 0)
+$hbox = php_gtk_box_new(0, 5);  // Horizontal con espaciado de 5
+
+$btn2 = php_gtk_button_new("Botón 2");
+$btn3 = php_gtk_button_new("Botón 3");
+
+// Añadir widgets al HBox
+php_gtk_box_pack_start($hbox, $btn2, false, false, 0);
+php_gtk_box_pack_start($hbox, $btn3, false, false, 0);
+
+// Añadir widgets al VBox
+php_gtk_box_pack_start($vbox, $label1, false, false, 0);
+php_gtk_box_pack_start($vbox, $btn1, false, false, 0);
+php_gtk_box_pack_start($vbox, $hbox, false, false, 0);
+
+// Añadir VBox a la ventana
+php_gtk_container_add($window, $vbox);
+
+// Mostrar todo
+php_gtk_widget_show($window);
+
+// Iniciar bucle principal
+php_gtk_start_main_loop();
+?>
+```
 
 ## Widgets Pendientes por Implementar
 
 ### Contenedores
-- [ ] GtkBox - `gtk_box_new()` con orientación
 - [ ] GtkScrolledWindow - `gtk_scrolled_window_new()` - Contenedor con barras de scroll
 - [ ] GtkNotebook - `gtk_notebook_new()` - Contenedor con pestañas
 - [ ] GtkPaned - `gtk_paned_new()` - Contenedor divisor
@@ -39,6 +81,9 @@ Documento que compara los widgets disponibles en GTK3 con los que están impleme
 - [ ] GtkOverlay - `gtk_overlay_new()` - Contenedor superposición
 - [ ] GtkExpander - `gtk_expander_new()` - Contenedor colapsible
 - [ ] GtkFrame - `gtk_frame_new()` - Marco decorativo
+
+### Visualización
+- [x] GtkImage - `php_gtk_image_new_from_file()`, `php_gtk_image_new_from_resource()`
 
 ### Botones y Controles
 - [ ] GtkToggleButton - `gtk_toggle_button_new()` - Botón con estado

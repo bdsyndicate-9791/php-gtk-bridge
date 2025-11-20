@@ -272,6 +272,39 @@ PHP_FUNCTION(php_gtk_combobox_get_active_text) {
     }
 }
 
+// Funciones para image
+PHP_FUNCTION(php_gtk_image_new_from_file) {
+    char *filename = nullptr;
+    size_t filename_len = 0;
+
+    if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &filename, &filename_len) == FAILURE) {
+        RETURN_FALSE;
+    }
+
+    int id = create_image_from_file(filename);
+    if (id != -1) {
+        RETURN_LONG(id);
+    } else {
+        RETURN_FALSE;
+    }
+}
+
+PHP_FUNCTION(php_gtk_image_new_from_resource) {
+    char *resource_name = nullptr;
+    size_t resource_name_len = 0;
+
+    if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &resource_name, &resource_name_len) == FAILURE) {
+        RETURN_FALSE;
+    }
+
+    int id = create_image_from_resource(resource_name);
+    if (id != -1) {
+        RETURN_LONG(id);
+    } else {
+        RETURN_FALSE;
+    }
+}
+
 // Funciones para checkbox
 PHP_FUNCTION(php_gtk_checkbox_set_active) {
     long check_id;
@@ -521,6 +554,8 @@ const zend_function_entry php_gtk_functions[] = {
     PHP_FE(php_gtk_label_set_text, NULL)
     PHP_FE(php_gtk_label_get_text, NULL)
     PHP_FE(php_gtk_progressbar_get_fraction, NULL)
+    PHP_FE(php_gtk_image_new_from_file, NULL)
+    PHP_FE(php_gtk_image_new_from_resource, NULL)
     PHP_FE(php_gtk_box_new, NULL)
     PHP_FE(php_gtk_box_pack_start, NULL)
     PHP_FE(php_gtk_box_pack_end, NULL)
