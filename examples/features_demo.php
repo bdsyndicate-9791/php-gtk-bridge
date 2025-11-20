@@ -146,7 +146,7 @@ php_gtk_signal_connect($button2, "clicked", function($widget_id) use ($combobox,
     $progress = $spin_value / 100.0;
     php_gtk_progressbar_set_fraction($progressbar, $progress);
     
-    php_gtk_message_dialog($widget_id, "Datos actualizados!\nCombo: $combo_text\nSpin: $spin_value");
+    php_gtk_message_dialog($widget_id, "BOTON 2!! Datos actualizados!\nCombo: $combo_text\nSpin: $spin_value");
 });
 
 // Evento para combo box

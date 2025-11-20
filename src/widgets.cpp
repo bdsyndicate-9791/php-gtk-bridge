@@ -377,11 +377,6 @@ void cleanup_all_callbacks() {
     }
     callback_map.clear();
 }
-        }
-    }
-    callback_map.clear();
-    id_callback_map.clear();
-}
 
 // Implementación corregida de conexión de eventos
 bool php_gtk_signal_connect(int widget_id, const char* signal_name, zval* callback) {
@@ -393,8 +388,6 @@ bool php_gtk_signal_connect(int widget_id, const char* signal_name, zval* callba
     // Verificar que el callback sea válido
     if (!callback || !zend_is_callable(callback, 0, NULL)) {
         return false;
-    }
-
     // Crear estructura para almacenar el callback
     CallbackData* callback_data = new CallbackData();
 
@@ -403,9 +396,7 @@ bool php_gtk_signal_connect(int widget_id, const char* signal_name, zval* callba
     callback_data->widget_id = widget_id;
     callback_data->widget = widget_node->widget;
 
-    id_callback_map[callback_id] = callback_data;
-
-    // También almacenar en el mapeo original para limpieza
+    // Almacenar en el mapeo original para limpieza
     std::pair<int, std::string> key(widget_id, std::string(signal_name));
     callback_map[key] = callback_data;
 
@@ -416,8 +407,6 @@ bool php_gtk_signal_connect(int widget_id, const char* signal_name, zval* callba
         G_CALLBACK(generic_signal_callback),
         callback_data,
         (GClosureNotify)destroy_callback_data,  // Limpieza automática de memoria
-        (GConnectFlags)0
-    );
         (GConnectFlags)0
     );
 
