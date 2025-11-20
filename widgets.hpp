@@ -26,6 +26,11 @@ int create_radiobutton(const char* label);
 int create_radiobutton_in_group(int first_radio_id, const char* label);
 int create_spinbutton();
 int create_progressbar();
+int create_box(int orientation, int spacing);
+bool box_pack_start(int box_id, int widget_id, bool expand, bool fill, int padding);
+bool box_pack_end(int box_id, int widget_id, bool expand, bool fill, int padding);
+bool box_set_spacing(int box_id, int spacing);
+int box_get_spacing(int box_id);
 
 // Operaciones con contenedores
 bool container_add(int container_id, int widget_id);

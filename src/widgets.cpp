@@ -150,6 +150,12 @@ int create_progressbar() {
     return g_registry->registerWidget(progress, WidgetType::ProgressBar);
 }
 
+int create_box(int orientation, int spacing) {
+    GtkWidget* box = gtk_box_new((GtkOrientation)orientation, spacing);
+    return g_registry->registerWidget(box, WidgetType::Box);
+}
+
+
 bool container_add(int container_id, int widget_id) {
     WidgetNode* container = g_registry->getWidget(container_id);
     WidgetNode* widget = g_registry->getWidget(widget_id);
@@ -166,7 +172,7 @@ bool container_add(int container_id, int widget_id) {
 bool box_pack_start(int box_id, int widget_id, bool expand, bool fill, int padding) {
     WidgetNode* box = g_registry->getWidget(box_id);
     WidgetNode* widget = g_registry->getWidget(widget_id);
-    
+
     if (box && widget && box->widget && widget->widget) {
         if (GTK_IS_BOX(box->widget)) {
             gtk_box_pack_start(GTK_BOX(box->widget), widget->widget, expand, fill, padding);
@@ -174,6 +180,38 @@ bool box_pack_start(int box_id, int widget_id, bool expand, bool fill, int paddi
         }
     }
     return false;
+}
+
+bool box_pack_end(int box_id, int widget_id, bool expand, bool fill, int padding) {
+    WidgetNode* box = g_registry->getWidget(box_id);
+    WidgetNode* widget = g_registry->getWidget(widget_id);
+
+    if (box && widget && box->widget && widget->widget) {
+        if (GTK_IS_BOX(box->widget)) {
+            gtk_box_pack_end(GTK_BOX(box->widget), widget->widget, expand, fill, padding);
+            return true;
+        }
+    }
+    return false;
+}
+
+bool box_set_spacing(int box_id, int spacing) {
+    WidgetNode* box = g_registry->getWidget(box_id);
+
+    if (box && box->widget && GTK_IS_BOX(box->widget)) {
+        gtk_box_set_spacing(GTK_BOX(box->widget), spacing);
+        return true;
+    }
+    return false;
+}
+
+int box_get_spacing(int box_id) {
+    WidgetNode* box = g_registry->getWidget(box_id);
+
+    if (box && box->widget && GTK_IS_BOX(box->widget)) {
+        return gtk_box_get_spacing(GTK_BOX(box->widget));
+    }
+    return -1;  // Indicar error si no es un box o no existe
 }
 
 bool grid_attach(int grid_id, int widget_id, int left, int top, int width, int height) {
